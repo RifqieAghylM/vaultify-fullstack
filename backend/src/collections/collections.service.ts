@@ -5,88 +5,79 @@ import {
 } from '@nestjs/common';
 import { CreateCollectionDto } from './dto/create-collection.dto';
 import { UpdateCollectionDto } from './dto/update-collection.dto';
-import { Collection } from './entities/collection.entity';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class CollectionsService {
-  private collections: Collection[] = [
-    {
-      id: 1,
-      nama: 'Nissan Skyline GT-R R34',
-      kategori: 'Diecast',
-      kondisi: 'MIB',
-      harga: 250000,
-      tanggalBeli: '2026-05-10',
-      isRare: true,
-    },
-    {
-      id: 2,
-      nama: 'SHFiguarts Son Goku',
-      kategori: 'Action Figure',
-      kondisi: 'Loose',
-      harga: 750000,
-      tanggalBeli: '2026-08-21',
-      isRare: false,
-    },
-  ];
+  constructor(private readonly prisma: PrismaService) {}
 
-  create(createDto: CreateCollectionDto): Collection {
-    const isDuplicate = this.collections.some(
-      (item) => item.nama.toLowerCase() === createDto.nama.toLowerCase(),
-    );
-    if (isDuplicate) {
+  async create(createDto: CreateCollectionDto) {
+    const existing = await this.prisma.collection.findUnique({
+      where: { nama: createDto.nama },
+    });
+
+    if (existing) {
       throw new ConflictException(
         `Koleksi dengan nama "${createDto.nama}" sudah ada di Vaultify`,
       );
     }
 
-    const newItem: Collection = {
-      id: Date.now(),
-      nama: createDto.nama,
-      kategori: createDto.kategori,
-      kondisi: createDto.kondisi,
-      harga: createDto.harga,
-      tanggalBeli:
-        createDto.tanggalBeli || new Date().toISOString().split('T')[0],
-      isRare: createDto.isRare ?? false,
+    return this.prisma.collection.create({
+      data: {
+        nama: createDto.nama,
+        kategori: createDto.kategori,
+        kondisi: createDto.kondisi,
+        harga: createDto.harga,
+        tanggalBeli:
+          createDto.tanggalBeli || new Date().toISOString().split('T')[0],
+        isRare: createDto.isRare ?? false,
+      },
+    });
+  }
+
+  async findAll(kategori?: string) {
+    return this.prisma.collection.findMany({
+      where: kategori ? { kategori } : undefined,
+      orderBy: { id: 'desc' },
+    });
+  }
+
+  async getStats() {
+    const totalItems = await this.prisma.collection.count();
+    const aggregate = await this.prisma.collection.aggregate({
+      _sum: { harga: true },
+    });
+
+    return {
+      totalItems,
+      totalValue: aggregate._sum.harga || 0,
     };
-
-    this.collections.push(newItem);
-    return newItem;
   }
 
-  findAll(): Collection[] {
-    return this.collections;
-  }
+  async findOne(id: number) {
+    const item = await this.prisma.collection.findUnique({
+      where: { id },
+    });
 
-  findOne(id: number): Collection {
-    const item = this.collections.find((c) => c.id === id);
     if (!item) {
       throw new NotFoundException(`Koleksi dengan ID #${id} tidak ditemukan`);
     }
     return item;
   }
 
-  update(id: number, updateDto: UpdateCollectionDto): Collection {
-    const index = this.collections.findIndex((c) => c.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`Koleksi dengan ID #${id} tidak ditemukan`);
-    }
-
-    this.collections[index] = {
-      ...this.collections[index],
-      ...updateDto,
-    };
-    return this.collections[index];
+  async update(id: number, updateDto: UpdateCollectionDto) {
+    await this.findOne(id);
+    return this.prisma.collection.update({
+      where: { id },
+      data: updateDto,
+    });
   }
 
-  remove(id: number): { message: string } {
-    const index = this.collections.findIndex((c) => c.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`Koleksi dengan ID #${id} tidak ditemukan`);
-    }
-
-    this.collections.splice(index, 1);
+  async remove(id: number) {
+    await this.findOne(id);
+    await this.prisma.collection.delete({
+      where: { id },
+    });
     return { message: `Koleksi dengan ID #${id} berhasil dihapus` };
   }
 }

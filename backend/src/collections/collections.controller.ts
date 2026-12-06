@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  Query,
 } from '@nestjs/common';
 import { CollectionsService } from './collections.service';
 import { CreateCollectionDto } from './dto/create-collection.dto';
@@ -22,8 +23,13 @@ export class CollectionsController {
   }
 
   @Get()
-  findAll() {
-    return this.collectionsService.findAll();
+  findAll(@Query('kategori') kategori?: string) {
+    return this.collectionsService.findAll(kategori);
+  }
+
+  @Get('stats')
+  getStats() {
+    return this.collectionsService.getStats();
   }
 
   @Get(':id')
