@@ -54,7 +54,7 @@
 ![Lighthouse After](docs/screenshots/week-12/03-lighthouse-after.png)
 
 #### 4. Tampilan Web Desktop
-![Tampilan Desktop](docs/screenshots/week-12/04-tampilan-desktop.png)
+![Tampilan Desktop](docs/screenshots/week-12/04-tampilan-desktopweek12.png)
 
 #### 5. Tampilan Web Mobile
-![Tampilan Mobile](docs/screenshots/week-12/05-tampilan-mobile.png)
+![Tampilan Mobile](docs/screenshots/week-12/05-tampilan-mobileweek12.png)
