@@ -39,3 +39,22 @@
 
 #### 6. Rate Limiting Endpoint Login (`429 Too Many Requests`)
 ![Rate Limit 429](docs/screenshots/week-11/05-rate-limit-429.png)
+
+
+
+### Dokumentasi & Hasil Pengujian (Week 12)
+
+#### 1. Hasil Unit Testing dengan Vitest (9 Passed)
+![Unit Test Vitest](docs/screenshots/week-12/01-unit-test-vitest.png)
+
+#### 2. Audit Performa Lighthouse (Sebelum Optimisasi)
+![Lighthouse Before](docs/screenshots/week-12/02-lighthouse-before.png)
+
+#### 3. Audit Performa Lighthouse (Sesudah Optimisasi)
+![Lighthouse After](docs/screenshots/week-12/03-lighthouse-after.png)
+
+#### 4. Tampilan Web Desktop
+![Tampilan Desktop](docs/screenshots/week-12/04-tampilan-desktop.png)
+
+#### 5. Tampilan Web Mobile
+![Tampilan Mobile](docs/screenshots/week-12/05-tampilan-mobile.png)
