@@ -58,3 +58,32 @@
 
 #### 5. Tampilan Web Mobile
 ![Tampilan Mobile](docs/screenshots/week-12/05-tampilan-mobileweek12.png)
+
+
+---
+
+## Pembaruan Tugas Week 13 (Integrasi Layanan AI Berbasis API)
+
+### 1. Rancangan Arsitektur & Trust Boundary
+* **Alur Sistem:** `Frontend (React)` $\rightarrow$ `Backend (NestJS + JwtAuthGuard + ValidationPipe)` $\rightarrow$ `Groq API (openai/gpt-oss-20b)` $\rightarrow$ `normalizeCollectionDraft()` $\rightarrow$ `Frontend (Draft Form)`.
+* **Penyimpanan API Key:** `GROQ_API_KEY` disimpan secara eksklusif di environment variable server (`backend/.env`) dan tidak pernah terekspos ke kode frontend.
+* **Trust Boundary:**
+  1. **Frontend $\leftrightarrow$ Backend:** Diproteksi menggunakan `JwtAuthGuard` (autentikasi JWT), `ThrottlerGuard` (rate limiting), dan `ParseCollectionDto` (`class-validator`).
+  2. **Backend $\leftrightarrow$ Provider AI:** Keluaran mentah model AI divalidasi ulang melalui fungsi deterministik `normalizeCollectionDraft()` (sanitasi karakter HTML, validasi *whitelist* enum kategori/kondisi, serta *fallback* tipe data) sebelum dikirim ke frontend.
+
+### 2. Prinsip Human-in-the-Loop
+* Hasil ekstraksi AI hanya mengisi kolom form sebagai **draf sementara** dengan indikator peringatan visual. Pengguna wajib meninjau kebenaran draf dan menekan tombol **Tambah Koleksi** secara sadar sebelum data disimpan ke database PostgreSQL.
+
+### 3. Dokumentasi & Hasil Pengujian (Week 13)
+
+#### 1. Skenario Sukses: Draf AI Terisi (Human-in-the-Loop)
+![AI Draft Human in the Loop](docs/screenshots/week-13/01-ai-draft-human-in-the-loop.png)
+
+#### 2. Konfirmasi Tersimpan ke Database PostgreSQL
+![AI Saved to DB](docs/screenshots/week-13/02-ai-saved-to-db.png)
+
+#### 3. Penanganan Error saat API Key Tidak Valid
+![AI API Key Error](docs/screenshots/week-13/03-ai-api-key-error.png)
+
+#### 4. Ketahanan Normalisasi terhadap Percobaan Prompt Injection
+![AI Prompt Injection](docs/screenshots/week-13/04-ai-prompt-injection.png)

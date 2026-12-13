@@ -156,7 +156,7 @@ export default function App() {
       <main style={{ padding: '1rem' }}>
         <Summary totalItems={items.length} totalValue={totalValue} />
         <QuoteWidget />
-        <ItemForm onAddItem={handleAddItem} />
+        <ItemForm onAddItem={handleAddItem} token={token} />
 
         {/* Filter & Pencarian dengan Debounce */}
         <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
